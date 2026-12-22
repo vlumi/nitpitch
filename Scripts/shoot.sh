@@ -181,6 +181,7 @@ launch_with() {  # $1 = shot's launch args (word-split on purpose)
             exit 1
         }
         mac_pin_window
+        sleep 3  # as below: a held reading turns its name green only after a beat
     else
         if [ -z "$LAUNCHED" ]; then
             local device family="$PLATFORM" log

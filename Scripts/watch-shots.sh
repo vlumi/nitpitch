@@ -21,7 +21,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # SET=asc writes the store carousel into <OUT>/watch/en/ (the layout
-# screenshots.py uploads from); SET=guide writes the explanatory states
+# make asc-screenshots uploads from); SET=guide writes the explanatory states
 # into <OUT>/watch/ for nitpitch.app/guide.
 SET="${SET:-guide}"
 if [ "$SET" = asc ]; then

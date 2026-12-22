@@ -1,7 +1,9 @@
 # App Store Connect tooling
 
-Manage the App Store listing from the repo instead of the ASC UI — ported from
-donpa's `Scripts/asc/`, minus its game-specific achievement parts.
+Manage the App Store listing from the repo instead of the ASC UI. The sync
+itself is slipway's (`Scripts/slipway`, `make asc-listing` and
+`make asc-screenshots`); this folder holds Nitpitch's data and its capture
+tooling.
 
 - `listing.json` is the **single source of truth** for the listing text (name,
   subtitle, description, keywords, promo, URLs); edit it here, never in ASC.
@@ -9,6 +11,9 @@ donpa's `Scripts/asc/`, minus its game-specific achievement parts.
   that matches PRIVACY.md exactly (nothing leaves the device unless iCloud
   sync is opted into), and the interval/beat display advertised for **bowed**
   double stops only.
+  `version.IOS` holds the iOS-only description: the watch app ships inside the
+  iOS record, so the Mac's must not advertise it.
+- `shots.json` is the carousel order, per platform.
 - `SCREENSHOTS.md` is the capture guide — what to shoot, staged how, in what
   order. `make shots` walks it interactively and captures for you.
 
@@ -16,7 +21,8 @@ donpa's `Scripts/asc/`, minus its game-specific achievement parts.
 
 Credentials reuse the release lane's: `Scripts/.asc-config` (Key ID + Issuer
 ID) with the `.p8` in `~/.appstoreconnect/private_keys/` — nothing new to set
-up. The Python venv bootstraps itself on first use (`run.sh`).
+up. The Python venv (`~/.venvs/slipway-asc`, shared with my other apps) makes
+itself on first use.
 
 ## Use
 
@@ -26,7 +32,7 @@ make asc-listing-apply          # push the text
 
 make shots PLATFORM=iphone      # guided capture (also ipad / mac)
 make asc-screenshots            # dry run: show the upload plan
-make asc-screenshots-apply      # replace + upload, in store order
+make asc-screenshots-apply      # upload what changed, in store order
 ```
 
 Everything is dry-run by default; nothing writes without `--apply` (the

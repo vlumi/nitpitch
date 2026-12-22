@@ -1,4 +1,5 @@
-# App Store Connect API credentials for Scripts/distribute.sh.
+# App Store Connect API credentials for the release lane and the
+# App Store Connect sync (Scripts/slipway).
 # Copy to Scripts/.asc-config (gitignored) and fill in your own IDs.
 #
 # Generate the key: App Store Connect → Users and Access → Integrations →

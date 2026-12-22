@@ -343,7 +343,7 @@ public struct AboutView: View {
     }
 
     /// The build's git commit, stamped into the plist by
-    /// `Scripts/embed-commit-sha.sh`. Absent only if that script didn't run.
+    /// `Scripts/slipway/embed-commit-sha.sh`. Absent only if that script didn't run.
     private var commitSHA: String? {
         Bundle.main.infoDictionary?["GitCommitSHA"] as? String
     }

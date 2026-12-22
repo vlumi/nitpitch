@@ -6,7 +6,7 @@
 # is open), then CAPTURES — no ⌘S, no renaming, no file shuffling. Output
 # lands canonically named at
 #   <OUT>/<platform>/en/<shot>-<platform>.png
-# ready for the ASC upload (Scripts/asc/screenshots.py).
+# ready for the ASC upload (make asc-screenshots).
 #   PLATFORM=iphone|ipad|mac   (default iphone)
 #   OUT=shots                  (default ./shots)
 #   AUTO=1                     unattended: no prompts, settle-wait per shot

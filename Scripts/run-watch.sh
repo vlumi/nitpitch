@@ -33,7 +33,8 @@ print(best[1] if best else "")
 [ -n "$udid" ] || { echo "error: no watchOS simulator available" >&2; exit 1; }
 
 echo "Simulator: $udid"
-open -a Simulator
+# Xcode 27 folded the Simulator app into Device Hub; older Xcodes still have it.
+open -a Simulator 2>/dev/null || open -b com.apple.dt.Devices 2>/dev/null || true
 xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1 || true
 
 echo "Building Nitpitch-watchOS..."

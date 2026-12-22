@@ -93,9 +93,9 @@ targets:
       - target: Nitpitch-watchOS
     # Stamp the git commit into the bundled Info.plist (GitCommitSHA) so every
     # build self-identifies its source. Runs last, after the plist is copied
-    # into the product; fires on archive too. See Scripts/embed-commit-sha.sh.
+    # into the product; fires on archive too. See Scripts/slipway/embed-commit-sha.sh.
     postBuildScripts:
-      - script: "\"$SRCROOT/Scripts/embed-commit-sha.sh\""
+      - script: "\"$SRCROOT/Scripts/slipway/embed-commit-sha.sh\""
         name: Embed git commit SHA
         basedOnDependencyAnalysis: false
     scheme:
@@ -231,7 +231,7 @@ targets:
         CODE_SIGN_STYLE: Automatic
     # See the iOS target: stamp the git commit into the bundled Info.plist.
     postBuildScripts:
-      - script: "\"$SRCROOT/Scripts/embed-commit-sha.sh\""
+      - script: "\"$SRCROOT/Scripts/slipway/embed-commit-sha.sh\""
         name: Embed git commit SHA
         basedOnDependencyAnalysis: false
     dependencies:

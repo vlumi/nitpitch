@@ -34,6 +34,6 @@ coverage.lcov
 Scripts/.asc-config
 
 # App Store screenshot captures (make shots) — staged locally, uploaded via
-# Scripts/asc/screenshots.py, never committed.
+# make asc-screenshots-apply, never committed.
 /shots/
 guide-shots/

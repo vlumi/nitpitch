@@ -126,46 +126,6 @@ struct LightStrip: View {
     }
 }
 
-/// A speaker toggle bound to one tone tag — its own observable island, so a
-/// tone starting re-renders the speakers and nothing else. Enabled on
-/// locked instruments: sounding a target changes no state.
-struct ToneSpeaker: View {
-    @ObservedObject var tone: ToneGenerator
-    let tag: ToneTag
-    let identifier: String
-    var font: Font = .body
-    /// When set, the text IS the button — the reference readout tappable
-    /// anywhere, the speaker glyph riding along as the hint.
-    var text: Text?
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 5) {
-                Image(systemName: isSounding ? "speaker.wave.2.fill" : "speaker.wave.2")
-                    .font(text == nil ? font : .caption)
-                    .foregroundStyle(
-                        isSounding ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary)
-                    )
-                if let text {
-                    text
-                        .font(.body.monospacedDigit())
-                        .foregroundStyle(.primary)
-                }
-            }
-            .frame(minWidth: 24, minHeight: 24)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.borderless)
-        .accessibilityIdentifier(identifier)
-        .accessibilityLabel(Text("Reference tone", bundle: .module))
-        .accessibilityValue(
-            isSounding ? Text("On", bundle: .module) : Text("Off", bundle: .module))
-    }
-
-    private var isSounding: Bool { tone.playingTag == tag }
-}
-
 /// The temperament, worn where the reference is: it's the same kind of
 /// fact — "A=442, pure" — and it must be readable on the tuning screens
 /// themselves, because a ±2¢ target shift redraws nothing a dial would

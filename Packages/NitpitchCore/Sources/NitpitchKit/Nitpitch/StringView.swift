@@ -118,7 +118,10 @@ struct StringView: View {
         .navigationTitle(instance.nameText)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                ToneSpeaker(tone: single.tone, tag: .single, identifier: "string.tone") {
+                ToneSpeaker(
+                    tone: single.tone, tag: .single, identifier: "string.tone",
+                    isToolbarItem: true
+                ) {
                     Task { await single.toggleTone() }
                 }
             }

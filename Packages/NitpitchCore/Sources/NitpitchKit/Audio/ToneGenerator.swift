@@ -157,15 +157,24 @@ public final class ToneGenerator: ObservableObject {
         box.update { synth in
             synth = ToneSynth(sampleRate: sampleRate, frequency: synth.frequency)
         }
-        let box = self.box
-        let node = AVAudioSourceNode(format: format) { _, _, frameCount, bufferList in
+        let node = Self.makeSource(format: format, box: box)
+        engine.attach(node)
+        engine.connect(node, to: engine.mainMixerNode, format: format)
+        source = node
+    }
+
+    /// The render block runs on the audio thread, so it must be made
+    /// OUTSIDE the main actor: a closure written in an isolated method
+    /// inherits the isolation, and the runtime traps the first time the
+    /// render thread calls it.
+    private nonisolated static func makeSource(
+        format: AVAudioFormat, box: SynthBox
+    ) -> AVAudioSourceNode {
+        AVAudioSourceNode(format: format) { _, _, frameCount, bufferList in
             let buffers = UnsafeMutableAudioBufferListPointer(bufferList)
             box.render(frames: Int(frameCount), into: buffers)
             return noErr
         }
-        engine.attach(node)
-        engine.connect(node, to: engine.mainMixerNode, format: format)
-        source = node
     }
 }
 

@@ -11,6 +11,7 @@ set.
 
   # after dumping raw shots into <dir> (sorted by filename = capture order):
   Scripts/asc/organize-shots.py iphone <dir>
+  Scripts/asc/organize-shots.py duo    <dir>
   Scripts/asc/organize-shots.py ipad   <dir>
   Scripts/asc/organize-shots.py mac    <dir>
 
@@ -118,6 +119,22 @@ GUIDE_SHOTS = [
 
 SETS = {"asc": SHOTS, "guide": GUIDE_SHOTS}
 
+# iPhone Duo: which screen each store shot is taken on. One set mixes them,
+# and the choice is fixed here so a reshoot matches. Folded for the screens a
+# player reaches for one-handed; unfolded and upright (the wide screen) where
+# the strings show as strips; unfolded and turned (the tall screen) where a
+# list wants the room. Shots not named are folded. See Scripts/duo-posture.sh.
+DUO_POSTURE = {
+    "reference": "open",
+    "launch": "open-tall",
+    "presets": "open-tall",
+}
+
+
+def posture(platform, name):
+    """The Duo posture a shot is taken in; empty on every other platform."""
+    return DUO_POSTURE.get(name, "folded") if platform == "duo" else ""
+
 
 def rename_set(d, raw_files, names, platform, subdir=None):
     """Rename `raw_files` (already in capture order) to canonical names, into
@@ -141,22 +158,24 @@ def main():
     if shot_set not in SETS:
         sys.exit(f"unknown shot set '{shot_set}' (asc|guide)")
     shots = SETS[shot_set]
-    if not args or args[0] not in ("iphone", "ipad", "mac"):
+    if not args or args[0] not in ("iphone", "duo", "ipad", "mac"):
         sys.exit(
-            "usage: organize-shots.py <iphone|ipad|mac> "
+            "usage: organize-shots.py <iphone|duo|ipad|mac> "
             "[<dir> | --list] [--by-mtime] [--langs=en] [--set=asc|guide]")
     platform = args[0]
     names = [name for name, _, _ in shots]
 
     if "--plain" in flagset:  # machine-readable, for Scripts/shoot.sh
         for name, launch_args, desc in shots:
-            print(f"{name}\t{launch_args}\t{desc}")
+            print(f"{name}\t{launch_args}\t{desc}\t{posture(platform, name)}")
         return
 
     if "--list" in flagset or len(args) < 2:
         print(f"Capture these {len(shots)} shots for {platform}, in this order:\n")
         for i, (name, launch_args, desc) in enumerate(shots, 1):
-            print(f"  {i}. {name}-{platform}.png   (launch: {launch_args})")
+            where = posture(platform, name)
+            print(f"  {i}. {name}-{platform}.png   (launch: {launch_args})"
+                  + (f"   [{where}]" if where else ""))
             print(f"     {desc}")
         print("\nShots 1 (grid, Light) and 2 (grid-dark) are the same staged "
               "screen:\nshoot 1, flip Appearance to Dark in-app, shoot 2, flip "

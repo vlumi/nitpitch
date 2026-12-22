@@ -7,12 +7,12 @@
 # lands canonically named at
 #   <OUT>/<platform>/en/<shot>-<platform>.png
 # ready for the ASC upload (make asc-screenshots).
-#   PLATFORM=iphone|ipad|mac   (default iphone)
+#   PLATFORM=iphone|duo|ipad|mac   (default iphone)
 #   OUT=shots                  (default ./shots)
 #   AUTO=1                     unattended: no prompts, settle-wait per shot
 #
-# AUTO is the normal way to run this (`make shots AUTO=1`, or all three
-# platforms with `make shots-all`). Every ASC shot is fully expressed in
+# AUTO is the normal way to run this (`make shots AUTO=1`, or every
+# platform with `make shots-all`). Every ASC shot is fully expressed in
 # launch arguments, so there is nothing left to stage by hand; the
 # interactive mode remains for judging a NEW shot before it joins the list,
 # and for the guide set, where a couple of shots still want a human eye.
@@ -22,8 +22,14 @@
 # donpa's shoot.sh already has.
 #
 # Sizes ASC accepts (checked again at upload): iPhone 6.9" 1320×2868 (a Pro
-# Max simulator), iPad 13" 2064×2752, Mac 1440×900 logical — 2880×1800 as
-# captured on a Retina display.
+# Max simulator), iPhone Duo 1398×2034 folded and 2853×2007 or 2007×2853
+# unfolded, iPad 13" 2064×2752, Mac 1440×900 logical — 2880×1800 as captured
+# on a Retina display.
+#
+# The Duo set mixes its two screens, each shot's posture fixed in
+# organize-shots.py; the script folds, unfolds and turns the simulator itself
+# (Scripts/duo-posture.sh) and relaunches, so the set is as unattended as the
+# others.
 #
 # Mac notes, first run only: the window grab needs Screen Recording permission
 # for your terminal, and the window resize needs Accessibility (System
@@ -95,6 +101,19 @@ capture() {  # $1 = output file
             echo "then quit and reopen the terminal (the permission is read at launch)." >&2
             exit 1
         fi
+    elif [ "$PLATFORM" = duo ]; then
+        # Two built-in screens and no default one: name the one the posture
+        # lights, by its pixel size.
+        local size id
+        case "$POSTURE" in
+            open*) size="{2007, 2853}" ;;
+            *) size="{1398, 2034}" ;;
+        esac
+        id=$(xcrun simctl io "$SIM_UDID" enumerate | awk -v size="$size" '
+            /Screen ID:/ { id = $NF }
+            index($0, "Pixel Size: " size) { print id; exit }')
+        [ -n "$id" ] || { echo "No $size screen on this simulator — is it an iPhone Duo?" >&2; exit 1; }
+        xcrun simctl io "$SIM_UDID" screenshot --display="$id" "$1" >/dev/null 2>&1
     else
         # By UDID — `booted` grabs an arbitrary device with several sims open.
         xcrun simctl io "$SIM_UDID" screenshot --display=internal "$1" >/dev/null
@@ -164,14 +183,15 @@ launch_with() {  # $1 = shot's launch args (word-split on purpose)
         mac_pin_window
     else
         if [ -z "$LAUNCHED" ]; then
-            local device log
+            local device family="$PLATFORM" log
             case "$PLATFORM" in
                 iphone) device="${DEVICE:-Pro Max}" ;;  # the 6.9" tier
+                duo) device="${DEVICE:-Duo}" family=iphone ;;
                 ipad) device="${DEVICE:-13-inch}" ;;
-                *) echo "PLATFORM must be iphone | ipad | mac" >&2; exit 2 ;;
+                *) echo "PLATFORM must be iphone | duo | ipad | mac" >&2; exit 2 ;;
             esac
             log=$(mktemp)
-            LAUNCH_ARGS="$args" Scripts/run-ios.sh "$PLATFORM" "$device" | tee "$log"
+            LAUNCH_ARGS="$args" Scripts/run-ios.sh "$family" "$device" | tee "$log"
             SIM_UDID=$(awk '/^Simulator:/ {print $2}' "$log")
             rm -f "$log"
             [ -n "$SIM_UDID" ] || { echo "Couldn't find the simulator UDID." >&2; exit 1; }
@@ -187,11 +207,21 @@ launch_with() {  # $1 = shot's launch args (word-split on purpose)
 
 total=$(python3 Scripts/asc/organize-shots.py "$PLATFORM" --plain --set="$SET" | wc -l | tr -d ' ')
 i=0
-while IFS=$'\t' read -r name shot_args desc; do
+POSTURE=""
+while IFS=$'\t' read -r name shot_args desc posture; do
     i=$((i + 1))
     file="$OUT/$PLATFORM/$LANG_DIR/${name}-${PLATFORM}.png"
     echo ""
     echo "[$i/$total] $name"
+    if [ -n "$posture" ] && [ "$posture" != "$POSTURE" ]; then
+        # The first launch is what boots the simulator the hinge belongs to.
+        [ -n "$LAUNCHED" ] || launch_with "$shot_args"
+        echo "  ⤾ posture: $posture"
+        Scripts/duo-posture.sh "$SIM_UDID" "$posture"
+        POSTURE="$posture"
+        # Relaunch in the new posture: a staged sheet presents at launch.
+        LAUNCHED="stale"
+    fi
     # Same args as the running session = same session, staging preserved.
     [ "$LAUNCHED" = "$COMMON_ARGS $shot_args" ] || launch_with "$shot_args"
     echo "  $desc"

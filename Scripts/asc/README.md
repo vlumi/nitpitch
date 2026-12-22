@@ -30,7 +30,7 @@ itself on first use.
 make asc-listing                # dry run: diff listing.json against ASC
 make asc-listing-apply          # push the text
 
-make shots PLATFORM=iphone      # guided capture (also ipad / mac)
+make shots PLATFORM=iphone      # guided capture (also duo / ipad / mac)
 make asc-screenshots            # dry run: show the upload plan
 make asc-screenshots-apply      # upload what changed, in store order
 ```

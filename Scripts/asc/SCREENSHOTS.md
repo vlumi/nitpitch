@@ -21,7 +21,7 @@ anywhere: there is no such screen, which makes this easy.
 ## Workflow — one command, unattended
 
 ```sh
-make shots-all                 # iPhone, iPad, Mac and watch — no prompts
+make shots-all                 # iPhone, Duo, iPad, Mac and watch — no prompts
 make shots PLATFORM=iphone AUTO=1   # one platform
 make watch-shots SET=asc            # the watch's store set alone
 ```
@@ -106,9 +106,29 @@ accepts for that set):
 `make watch-shots` takes the guide's longer set instead (idle, settings,
 all-instruments — states a store carousel has no use for).
 
+## The iPhone Duo set
+
+The Duo has its own slot in the iOS record (`shots/duo/`), and one set mixes
+its two screens. Each shot's posture is fixed in `organize-shots.py`
+(`DUO_POSTURE`) so a reshoot matches:
+
+- **folded** (1398×2034) — grid, grid-dark, string-view, share: the phone
+  tuner, one-handed.
+- **open** (2853×2007, unfolded and upright) — reference: the wide screen
+  shows the strings as strips, the one presentation the phone set never
+  shows.
+- **open-tall** (2007×2853, unfolded and turned) — launch, presets: the
+  rack and the list with room around them.
+
+`make shots PLATFORM=duo AUTO=1` folds, unfolds and turns the simulator itself
+through `Scripts/duo-posture.sh` — the hinge has no `simctl` command, so that
+script runs the one UI test that moves it — and relaunches the app in each new
+posture. The first run builds the UI test bundle, which takes a minute.
+
 ## Sizes
 
-iPhone 6.9" (1320×2868, a Pro Max simulator) · iPad 13" (2064×2752) ·
+iPhone 6.9" (1320×2868, a Pro Max simulator) · iPhone Duo (1398×2034 folded,
+2853×2007 or 2007×2853 unfolded) · iPad 13" (2064×2752) ·
 Apple Watch Ultra (422×514, also accepts 410×502) · Mac 1440×900 logical
 (2880×1800 captured on Retina; the script pins the window). The upload
 (`make asc-screenshots`) refuses any other size before it touches ASC.

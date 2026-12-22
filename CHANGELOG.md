@@ -10,6 +10,9 @@ Apple builds are identified as `version (build)`; the build number is shared acr
 
 ### Unreleased (next build)
 
+- **Made for iPhone Duo.** Nitpitch fills both of the Duo's screens, folded and unfolded, instead of running in the compatibility frame. Folded it is the phone tuner with its buttons in the strip beside the clock; unfolded and upright the strings lie out as strips across the wide screen; unfolded and turned you get the roomy stacked layout. On the single-string screen the reference-tone button now sits in that strip with the back button and the padlock, where before it was left behind in the bar.
+- **Built with Xcode 27**, against the current iOS, macOS and watchOS SDKs.
+
 ### build 20 — 2026-10-17
 
 - **Double stops read again on older phones.** Bowing two strings at once on an A12-era device (iPhone XS/XR, iPad 8) could leave only one of them reading, the quieter one dropping out — a regression from build 18, when the app started discarding audio frames to stay responsive on slow hardware. Reading two strings at once depends on consecutive frames, so what gets discarded now always leaves enough of them intact. Field-found on a violin's D and G.

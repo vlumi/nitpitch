@@ -1,0 +1,5 @@
+# Settings for the shared build and release plumbing in Scripts/slipway (see its
+# README.md). Everything else about the lane follows from these.
+name: Nitpitch
+platforms: [ios, macos, watchos]
+app_icon: Sources/Shared/Assets.xcassets/AppIcon.appiconset/icon-1024.png

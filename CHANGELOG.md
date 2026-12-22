@@ -6,13 +6,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 Apple builds are identified as `version (build)`; the build number is shared across iOS, macOS and watchOS and bumped on every release so the apps never diverge.
 
-## [1.0.1]
+## [1.0.2]
 
 ### Unreleased (next build)
+
+### build 21 — 2026-12-22
 
 - **Made for iPhone Duo.** Nitpitch fills both of the Duo's screens, folded and unfolded, instead of running in the compatibility frame. Folded it is the phone tuner with its buttons in the strip beside the clock; unfolded and upright the strings lie out as strips across the wide screen; unfolded and turned you get the roomy stacked layout. On the single-string screen the reference-tone button now sits in that strip with the back button and the padlock, where before it was left behind in the bar.
 - **Built with Xcode 27**, against the current iOS, macOS and watchOS SDKs.
 - **Mac: presets can be sorted.** The preset browser's sort menu — recently changed, name, instrument — was missing on the Mac, where only the instrument filter showed. It now sits beside the filter.
+
+## [1.0.1]
 
 ### build 20 — 2026-10-17
 

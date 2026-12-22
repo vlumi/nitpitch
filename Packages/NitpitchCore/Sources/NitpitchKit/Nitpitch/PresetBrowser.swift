@@ -56,8 +56,21 @@ struct PresetBrowser: View {
             .navigationTitle(Text("All presets", bundle: .module))
             .dismissesOnEscape(dismiss)
             .toolbar {
-                ToolbarItem(placement: Self.sortPlacement) { sortMenu }
+                // A Mac sheet shows only its cancel and confirm placements,
+                // and ONE item in each: a primary action is dropped without
+                // a word, and so is a second cancellation item. Both menus
+                // share the one item there.
+                #if os(macOS)
+                ToolbarItem(placement: .cancellationAction) {
+                    HStack(spacing: 8) {
+                        filterMenu
+                        sortMenu
+                    }
+                }
+                #else
+                ToolbarItem(placement: .primaryAction) { sortMenu }
                 ToolbarItem(placement: .cancellationAction) { filterMenu }
+                #endif
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
                         dismiss()
@@ -279,17 +292,6 @@ struct PresetBrowser: View {
     }()
 
     // MARK: - Controls
-
-    /// A Mac sheet shows only its cancel and confirm placements and drops a
-    /// primary action without a word, so the sort menu sits beside the
-    /// filter there.
-    private static var sortPlacement: ToolbarItemPlacement {
-        #if os(macOS)
-        .cancellationAction
-        #else
-        .primaryAction
-        #endif
-    }
 
     private var sortMenu: some View {
         Menu {

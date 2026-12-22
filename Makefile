@@ -18,6 +18,10 @@ run-mac: $(SLIPWAY_XCODEPROJ)  ## Build + launch the macOS app
 run-iphone: $(SLIPWAY_XCODEPROJ)  ## Build + launch on an iPhone simulator (DEVICE="SE" / "17 Pro" to pick)
 	@Scripts/run-ios.sh iphone "$(DEVICE)"
 
+.PHONY: run-duo
+run-duo: $(SLIPWAY_XCODEPROJ)  ## Build + launch on an iPhone Duo simulator (fold it with Scripts/duo-posture.sh)
+	@Scripts/run-ios.sh iphone Duo
+
 .PHONY: run-ipad
 run-ipad: $(SLIPWAY_XCODEPROJ)  ## Build + launch on an iPad simulator (DEVICE="Air" / "13-inch" to pick)
 	@Scripts/run-ios.sh ipad "$(DEVICE)"
@@ -62,19 +66,19 @@ uitest: $(SLIPWAY_XCODEPROJ)  ## Run the local-only iOS UI tests (simulator)
 # `filter-out all`: the release lane defaults PLATFORM=all, which is not a
 # screenshot platform; stripped here so shoot.sh's own default (iphone) wins.
 .PHONY: shots
-shots: $(SLIPWAY_XCODEPROJ)  ## Screenshot capture: PLATFORM=iphone|ipad|mac [AUTO=1] [OUT=shots]
+shots: $(SLIPWAY_XCODEPROJ)  ## Screenshot capture: PLATFORM=iphone|duo|ipad|mac [AUTO=1] [OUT=shots]
 	@PLATFORM="$(filter-out all,$(PLATFORM))" OUT="$(OUT)" AUTO="$(AUTO)" Scripts/shoot.sh
 
 .PHONY: shots-all
 shots-all: $(SLIPWAY_XCODEPROJ)  ## Every image the project publishes: ASC set + the guide's watch shots
-	@for p in iphone ipad mac; do \
+	@for p in iphone duo ipad mac; do \
 		echo "── $$p ──"; \
 		PLATFORM=$$p OUT="$(OUT)" AUTO=1 Scripts/shoot.sh || exit 1; \
 	done
 	@echo "── watch ──"
 	@SET=asc OUT="$(OUT)" Scripts/watch-shots.sh || exit 1
 	@echo ""
-	@echo "All four sets captured. Review, then:"
+	@echo "All five sets captured. Review, then:"
 	@echo "  make asc-screenshots        # dry run"
 	@echo "  make asc-screenshots-apply  # upload"
 
@@ -87,5 +91,5 @@ watch-shots: $(SLIPWAY_XCODEPROJ)  ## The guide's watch shots: SET=asc for the s
 	@SET="$(SET)" OUT="$(OUT)" Scripts/watch-shots.sh
 
 .PHONY: shots-organize
-shots-organize:  ## Rename freehand captures: PLATFORM=iphone|ipad|mac DIR=<folder>
+shots-organize:  ## Rename freehand captures: PLATFORM=iphone|duo|ipad|mac DIR=<folder>
 	@python3 Scripts/asc/organize-shots.py "$(or $(filter-out all,$(PLATFORM)),iphone)" $(if $(DIR),"$(DIR)",--list)

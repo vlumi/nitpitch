@@ -111,7 +111,7 @@ all-instruments — states a store carousel has no use for).
 iPhone 6.9" (1320×2868, a Pro Max simulator) · iPad 13" (2064×2752) ·
 Apple Watch Ultra (422×514, also accepts 410×502) · Mac 1440×900 logical
 (2880×1800 captured on Retina; the script pins the window). The upload
-(`screenshots.py`) refuses any other size before it touches ASC.
+(`make asc-screenshots`) refuses any other size before it touches ASC.
 
 ## The shots
 
@@ -153,7 +153,7 @@ are shared; the STORE order differs, see below). Same set on every platform.
 **Store order ≠ capture order.** In ASC, arrange the carousel by persuasion —
 the first ~3 sell the app: **grid, string-view, reference**, then launch,
 presets, share, grid-dark. Don't spend slot 2 on the dark twin of slot 1.
-(`screenshots.py` uploads in this order automatically.)
+(`shots.json` holds this order, and `make asc-screenshots` uploads in it.)
 
 Optional captions (add in ASC), one concrete idea each: "A dial for every
 string." · "Double stops, read as beats." · "Sub-cent, shown as motion." ·
@@ -161,5 +161,6 @@ string." · "Double stops, read as beats." · "Sub-cent, shown as motion." ·
 
 ## After capturing
 
-`make asc-screenshots` (dry run) → `make asc-screenshots-apply` — replaces
-each set's contents in the editable version, in store order.
+`make asc-screenshots` (dry run) → `make asc-screenshots-apply` — uploads the
+shots that changed to the editable version, drops the ones no capture matches,
+and puts each set in store order (`ALL=1` replaces every shot).

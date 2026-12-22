@@ -1,0 +1,20 @@
+{
+  "_comment": "The App Store carousel order (make asc-screenshots, Scripts/slipway): the first three sell the app, and the dark twin goes last. The watch tells a shorter story with shots of its own. The capture order and each shot's launch arguments are in organize-shots.py and watch-shots.sh.",
+  "store": [
+    "grid",
+    "string-view",
+    "reference",
+    "launch",
+    "presets",
+    "share",
+    "grid-dark",
+    "reading",
+    "pair",
+    "root"
+  ],
+  "shots": {
+    "reading": { "platforms": ["watch"] },
+    "pair": { "platforms": ["watch"] },
+    "root": { "platforms": ["watch"] }
+  }
+}

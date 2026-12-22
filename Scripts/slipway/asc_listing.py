@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Sync the App Store listing text from listing.json to App Store Connect —
-app name/subtitle/privacy URL (app-level) and description/keywords/promo/
-what's-new/URLs (per platform version). Edit listing.json, push with one
+"""Sync the App Store listing text from Scripts/asc/listing.json to App Store
+Connect — app name/subtitle/privacy URL (app-level) and description/keywords/
+promo/what's-new/URLs (per platform version). Edit listing.json, push with one
 command, never the ASC UI.
 
-Dry-run by default; --apply to write. Text only (screenshots: screenshots.py).
+Dry-run by default; --apply to write. Text only (screenshots: asc_screenshots.py).
 
-  Scripts/asc/listing.py            # dry run: show the diff
-  Scripts/asc/listing.py --apply    # write
+`version` is keyed by locale. Beside the locales it may hold `IOS` and `MAC_OS`,
+each keyed by locale in turn: fields there replace the shared ones on that
+platform's versions only (a watch app to mention on iOS, not on the Mac).
+Run from the project root, through asc.sh:
 
-Needs: PyJWT + cryptography (see README.md).
+  asc.sh listing            # dry run: show the diff
+  asc.sh listing --apply    # write
 """
 import argparse
 import json
@@ -17,13 +20,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _client import ASC  # noqa: E402
+from asc_client import ASC  # noqa: E402
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-
-# Platform keys that may appear beside the locales in `version`, carrying
-# overrides rather than a whole listing (see the loop below).
-PLATFORM_SCOPES = {"IOS", "MAC_OS"}
+LISTING = os.path.join("Scripts", "asc", "listing.json")
 
 # ASC attribute keys, in the two localization scopes.
 APPINFO_FIELDS = ["name", "subtitle", "privacyPolicyUrl"]
@@ -32,33 +31,38 @@ VERSION_FIELDS = [
     "marketingUrl", "whatsNew",
 ]
 
-# ASC rejects over-length text with an opaque 409 — check up front instead.
+# Keys of `version` that hold one platform's overrides, not a locale's text.
+PLATFORM_SCOPES = ("IOS", "MAC_OS")
+
+# ASC's length limits. Over one, it answers with a 409 that names no field.
 LIMITS = {"name": 30, "subtitle": 30, "keywords": 100, "promotionalText": 170,
           "description": 4000, "whatsNew": 4000}
 
 
-def over_limit(scope, locale, fields):
-    """The fields in `fields` that exceed ASC's length limit."""
-    return [
-        f"  {scope} [{locale}] {field}: {len(text)} > {LIMITS[field]}"
-        for field, text in fields.items()
-        if field in LIMITS and len(text) > LIMITS[field]
-    ]
+def version_text(doc, platform, locale):
+    """The version fields for a locale on a platform: the shared text, with
+    that platform's overrides over it. None when the listing has neither."""
+    if locale in PLATFORM_SCOPES:
+        return None
+    shared = doc["version"].get(locale)
+    override = doc["version"].get(platform, {}).get(locale)
+    if not shared and not override:
+        return None
+    return {**(shared or {}), **(override or {})}
 
 
-def check_limits(doc):
-    bad = []
-    for scope in ("appInfo", "version"):
-        for locale, fields in doc.get(scope, {}).items():
-            if locale in PLATFORM_SCOPES:
-                # A platform override: check its own fields under its own
-                # locales, not as if the platform name were a locale.
-                for sub_locale, sub_fields in fields.items():
-                    bad += over_limit(scope, f"{locale}/{sub_locale}", sub_fields)
-                continue
-            bad += over_limit(scope, locale, fields)
-    if bad:
-        sys.exit("Over ASC length limits:\n" + "\n".join(bad))
+def over_limits(doc):
+    """A line for every field longer than ASC takes."""
+    scopes = [("appInfo", locale, fields) for locale, fields in doc.get("appInfo", {}).items()]
+    for key, value in doc.get("version", {}).items():
+        if key in PLATFORM_SCOPES:
+            scopes += [(f"version {key}", locale, fields) for locale, fields in value.items()]
+        else:
+            scopes.append(("version", key, value))
+    return [f"  {scope} [{locale}] {field}: {len(text)} > {LIMITS[field]}"
+            for scope, locale, fields in scopes
+            for field, text in fields.items()
+            if field in LIMITS and len(text) > LIMITS[field]]
 
 
 def patch_localization(asc, kind, loc_id, want, live_attrs, fields, apply, label):
@@ -94,8 +98,10 @@ def main():
     ap.add_argument("--apply", action="store_true", help="write (default: dry run)")
     args = ap.parse_args()
 
-    doc = json.load(open(os.path.join(HERE, "listing.json")))
-    check_limits(doc)
+    doc = json.load(open(LISTING))
+    over = over_limits(doc)
+    if over:
+        sys.exit("Over App Store Connect's length limits:\n" + "\n".join(over))
     asc = ASC()
     apps = asc.get(f"/apps?filter[bundleId]={doc['bundleId']}&limit=1")["data"]
     if not apps:
@@ -139,18 +145,9 @@ def main():
             f"/appStoreVersions/{ver['id']}/appStoreVersionLocalizations?limit=50")["data"]
         for loc in locs:
             locale = loc["attributes"]["locale"]
-            want = doc["version"].get(locale)
+            want = version_text(doc, platform, locale)
             if not want:
                 continue
-            # Per-platform overrides: `version.IOS` / `version.MAC_OS` layer
-            # on top of the shared text. One description serves both records
-            # almost entirely — but not quite, and the exception matters:
-            # the watch app ships inside the iOS record, so advertising it
-            # on the Mac's would promise something that record cannot
-            # deliver.
-            override = doc["version"].get(platform, {}).get(locale)
-            if override:
-                want = {**want, **override}
             changed += patch_localization(
                 asc, "appStoreVersionLocalizations", loc["id"], want,
                 loc["attributes"], fields, args.apply,

@@ -29,7 +29,10 @@ One seam carries the whole design: **everything that can be tested without a mic
 ```text
 nitpitch/
 ├── project.yml                     XcodeGen spec (iOS + macOS + watchOS app targets)
-├── Scripts/generate.sh             Regenerates the .xcodeproj (refuses if THIS project is open in Xcode)
+├── slipway.yml                     Settings for the shared build/release plumbing
+├── Scripts/slipway/                Pinned copy of slipway (generate, build, test, lint, release lane,
+│                                   ASC listing + screenshot sync) — never edit; `make slipway-update`
+├── Scripts/                        Nitpitch's own: run, demo, UI tests, screenshot capture (asc/)
 ├── Sources/{iOS,macOS}/            Thin @main app shells + Info.plist + entitlements
 ├── Sources/watchOS/                The watch app: shell + views + view models on Core + Data
 ├── Sources/Shared/                 Assets shared by all app targets (the AppIcon set)
@@ -143,14 +146,14 @@ The product model around the detection — converged over three design drafts an
 # Logic tests (no Xcode needed) — the fast inner loop
 make test          # or: cd Packages/NitpitchCore && swift test
 
-# Generate the Xcode project, then build an app target
-make generate
-make build-ios / make build-mac
+# Generate the Xcode project, then build an app target (unsigned compile check)
+make generate      # refuses if THIS project is open in Xcode
+make build-ios / make build-mac / make build-watch
 
 # Build + launch
 make run-iphone    # DEVICE="SE" / "17 Pro" to pick a simulator
 make run-mac
-make build-watch / make demo-watch   # the watch loop (simulator; demo input)
+make demo-watch    # the watch loop (simulator; demo input)
 
 # Local-only UI regression tests (XCUITest)
 make uitest        # NOT run by CI
@@ -185,6 +188,8 @@ Nothing is persisted: values reset to the shipped defaults on every launch, so a
 
 ### Lint & format
 
+`make lint` runs both checks as CI does, and `make format` rewrites in place. Spelled out:
+
 ```sh
 swiftlint lint --strict                 # style + light correctness (.swiftlint.yml)
 swift format lint --strict --recursive --configuration .swift-format \
@@ -197,6 +202,10 @@ swift format --in-place --recursive --configuration .swift-format <paths>
 CI runs both with `--strict` (warnings fail). **swift-format is the authority on whitespace/punctuation**; where SwiftLint conflicts (trailing commas, brace placement) those SwiftLint rules are disabled rather than fought. Run the formatter before committing.
 
 **SwiftLint is pinned to a specific version** (`SWIFTLINT_VERSION` in `.github/workflows/ci.yml`, currently **0.65.0**) so CI and local runs agree — an unpinned `brew install` follows the rolling latest, so a new release can turn CI red on untouched code. Bump the CI version deliberately and update this line. swift-format needs no pin — it ships with the Xcode toolchain, which CI pins via `XCODE_VERSION`.
+
+## Build and release plumbing
+
+The shared targets — `generate`, `build-*`, `test`, `lint`, `format`, the release lane (`make release`) and the App Store Connect sync (`make asc-listing`, `make asc-screenshots`) — are [slipway](Scripts/slipway/README.md), shared with the sibling apps and carried here as a pinned copy in `Scripts/slipway/`, configured by `slipway.yml`. **Never edit the copy**: a fix goes upstream into slipway, then `make slipway-update V=vX.Y.Z` brings it back, and CI refuses a copy that differs from its manifest (`make slipway-check`). The Makefile keeps only what is Nitpitch's own: run, demo, debug, the UI tests and screenshot capture.
 
 ## Pull requests & CI
 
@@ -229,6 +238,6 @@ Only English ships today. The catalogs and `defaultLocalization: "en"` exist so 
 - SourceKit in-IDE diagnostics may report `No such module 'NitpitchCore'` for files it hasn't indexed — these are **false**. The authoritative checks are `swift build` / `swift test` / `xcodebuild`.
 - **Building in Xcode prunes string-catalog keys that are looked up at runtime** — instrument names, family names, tuning names, kind tags. They live as plain Swift values in `NitpitchCore` and reach the screen through `Text(LocalizedStringKey(name), bundle: .module)`, so Xcode's extractor sees no literal in `NitpitchKit`'s source and deletes them as orphans; SwiftPM never puts them back, because they were hand-authored in the first place. The fix, already applied to all 17: mark them `"extractionState": "manual"` in `NitpitchKit/Resources/Localizable.xcstrings`, which the extractor leaves alone. **Any new runtime-resolved key needs the same marker**, or the next Xcode build silently drops it — and the day translations land, dropping a key drops its translations with it.
 - **A string catalog only gains keys when someone builds in Xcode**, so a PR written entirely from the command line ships UI text with no catalog entry at all (this is how PR #106's three sync strings landed uncovered). `swift build` does NOT extract. After adding user-facing text, either build once in Xcode or add the entry by hand — and read `git diff` on the catalog for **deletions** as well as additions, since Xcode reformats the whole file and a silent removal reads as reflow.
-- `Scripts/embed-commit-sha.sh` writes `unknown` for a repo with no commits yet (fresh `git init`) as well as for a non-git checkout. Both must not fail the build — this bit the very first build of this project.
+- `Scripts/slipway/embed-commit-sha.sh` writes `unknown` for a repo with no commits yet (fresh `git init`) as well as for a non-git checkout. Both must not fail the build — this bit the very first build of this project.
 - macOS needs BOTH `com.apple.security.device.audio-input` (sandbox) and `NSMicrophoneUsageDescription` (consent) to capture. Line-in and audio interfaces are gated behind the same microphone permission as the built-in mic.
 - iOS sets `AVAudioSession` mode `.measurement` deliberately: it disables the AGC/EQ/noise-suppression that voice modes apply, all of which distort the harmonic content the detector depends on.

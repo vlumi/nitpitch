@@ -187,7 +187,8 @@ launch_with() {  # $1 = shot's launch args (word-split on purpose)
             case "$PLATFORM" in
                 iphone) device="${DEVICE:-Pro Max}" ;;  # the 6.9" tier
                 duo) device="${DEVICE:-Duo}" family=iphone ;;
-                ipad) device="${DEVICE:-13-inch}" ;;
+                # The Pro: an Air 13-inch renders 2048×2732, which ASC refuses.
+                ipad) device="${DEVICE:-Pro 13-inch}" ;;
                 *) echo "PLATFORM must be iphone | duo | ipad | mac" >&2; exit 2 ;;
             esac
             log=$(mktemp)
@@ -195,6 +196,11 @@ launch_with() {  # $1 = shot's launch args (word-split on purpose)
             SIM_UDID=$(awk '/^Simulator:/ {print $2}' "$log")
             rm -f "$log"
             [ -n "$SIM_UDID" ] || { echo "Couldn't find the simulator UDID." >&2; exit 1; }
+            # The status bar is part of the picture: without this a shot
+            # carries the minute it was taken and the host's battery.
+            xcrun simctl status_bar "$SIM_UDID" override --time 9:41 \
+                --wifiBars 3 --batteryState charged --batteryLevel 100 >/dev/null 2>&1 || true
+            trap 'xcrun simctl status_bar "$SIM_UDID" clear >/dev/null 2>&1 || true' EXIT
         else
             xcrun simctl terminate "$SIM_UDID" "$BUNDLE" >/dev/null 2>&1 || true
             # shellcheck disable=SC2086

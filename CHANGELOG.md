@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 Apple builds are identified as `version (build)`; the build number is shared across iOS, macOS and watchOS and bumped on every release so the apps never diverge.
 
-## [1.0.1] — unreleased
+## [1.0.1]
 
 ### Unreleased (next build)
 
@@ -17,7 +17,7 @@ Apple builds are identified as `version (build)`; the build number is shared acr
 
 - **Double stops read again on older phones.** Bowing two strings at once on an A12-era device (iPhone XS/XR, iPad 8) could leave only one of them reading, the quieter one dropping out — a regression from build 18, when the app started discarding audio frames to stay responsive on slow hardware. Reading two strings at once depends on consecutive frames, so what gets discarded now always leaves enough of them intact. Field-found on a violin's D and G.
 
-## [1.0.0] — unreleased
+## [1.0.0]
 
 ### build 19 — 2026-10-06
 
@@ -64,7 +64,7 @@ Apple builds are identified as `version (build)`; the build number is shared acr
 
 - Harmonic tuning, without a mode: touch a string's 7th-fret-style harmonic (the note three times the open pitch) and the dial reads it as the string itself — the error shown is the string's own, and the readout says "· 3rd harmonic" so the screen and your ear agree about what's sounding. The octave harmonic already worked; it now says "· 2nd harmonic" too. Where a harmonic is genuinely ambiguous between two strings (a violin D's 3rd IS the A's octave), the tuner stays silent rather than guessing — and a real note that merely impersonates a harmonic (playing the fifth above) is never mistaken for one.
 
-## [0.2.0] — unreleased
+## [0.2.0]
 
 The per-string version: choosing an instrument now means something — every string gets its own dial, the detection genuinely reads them (two at once included), and the instruments themselves become yours: named, tuned, locked, and remembered exactly as you left them.
 

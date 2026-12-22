@@ -72,11 +72,16 @@ jobs:
         working-directory: Packages/NitpitchCore
         run: |
           PROF=$(find .build -name '*.profdata' | head -1)
-          BIN=$(find .build -name 'NitpitchCorePackageTests.xctest' -type d | head -1)/Contents/MacOS/NitpitchCorePackageTests
+          # SwiftPM builds one test bundle per test target; coverage needs the
+          # binary of each.
+          OBJECTS=()
+          while IFS= read -r bundle; do
+            OBJECTS+=(-object "$bundle/Contents/MacOS/$(basename "$bundle" .xctest)")
+          done < <(find .build -name '*.xctest' -type d)
           # Exclude build artifacts, tests, and the audio-capture/SwiftUI layer
           # (which needs a real microphone to exercise) so the figure reflects the
           # unit-tested DSP + note math.
-          xcrun llvm-cov export "$BIN" -instr-profile "$PROF" -format=lcov \
+          xcrun llvm-cov export "${OBJECTS[@]}" -instr-profile "$PROF" -format=lcov \
             -ignore-filename-regex='(\.build|Tests)/|Sources/NitpitchKit/' \
             > coverage.lcov
           # Rewrite absolute SF: paths to repo-relative so Codecov maps files

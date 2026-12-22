@@ -39,7 +39,7 @@ Everything above is first-party: **Accelerate/vDSP** for the DSP, **AVFoundation
 
 ## Development
 
-Requires Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). The `.xcodeproj` is generated and gitignored.
+Requires Xcode 27.1+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). The `.xcodeproj` is generated and gitignored.
 
 ```sh
 make test          # logic tests — the fast inner loop, no Xcode project needed

@@ -46,6 +46,11 @@ changes — a measured threshold, not a guessed one (settled frames differ
 by ~0.01%, two different screens by ~1.7%; see `Scripts/asc/frame-delta.py`). A shot that never settles is captured anyway with a warning —
 that belongs in the image as evidence, not in a hang.
 
+The simulators' status bar is pinned for the run — 9:41, full Wi-Fi, a
+charged battery — and released after it, so a shot doesn't carry the minute
+it was taken. The watch simulator ignores the override: its shots show the
+real time.
+
 Interactive mode (no `AUTO=1`) remains for judging a NEW shot before it
 joins the list, and for the guide set.
 

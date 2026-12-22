@@ -102,6 +102,9 @@ extension InstrumentGridView {
                     .foregroundStyle(.secondary)
             }
         }
+        // The label draws its own chevron; a Mac toolbar adds the system's
+        // beside it otherwise.
+        .menuIndicator(.hidden)
         .disabled(instance.isLocked)
         .accessibilityIdentifier("grid.tuning")
     }

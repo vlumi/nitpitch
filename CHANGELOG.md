@@ -12,6 +12,7 @@ Apple builds are identified as `version (build)`; the build number is shared acr
 
 - **Made for iPhone Duo.** Nitpitch fills both of the Duo's screens, folded and unfolded, instead of running in the compatibility frame. Folded it is the phone tuner with its buttons in the strip beside the clock; unfolded and upright the strings lie out as strips across the wide screen; unfolded and turned you get the roomy stacked layout. On the single-string screen the reference-tone button now sits in that strip with the back button and the padlock, where before it was left behind in the bar.
 - **Built with Xcode 27**, against the current iOS, macOS and watchOS SDKs.
+- **Mac: presets can be sorted.** The preset browser's sort menu — recently changed, name, instrument — was missing on the Mac, where only the instrument filter showed. It now sits beside the filter.
 
 ### build 20 — 2026-10-17
 

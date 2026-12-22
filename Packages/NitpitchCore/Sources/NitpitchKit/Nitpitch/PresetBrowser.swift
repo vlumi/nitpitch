@@ -56,7 +56,7 @@ struct PresetBrowser: View {
             .navigationTitle(Text("All presets", bundle: .module))
             .dismissesOnEscape(dismiss)
             .toolbar {
-                ToolbarItem(placement: .primaryAction) { sortMenu }
+                ToolbarItem(placement: Self.sortPlacement) { sortMenu }
                 ToolbarItem(placement: .cancellationAction) { filterMenu }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
@@ -279,6 +279,17 @@ struct PresetBrowser: View {
     }()
 
     // MARK: - Controls
+
+    /// A Mac sheet shows only its cancel and confirm placements and drops a
+    /// primary action without a word, so the sort menu sits beside the
+    /// filter there.
+    private static var sortPlacement: ToolbarItemPlacement {
+        #if os(macOS)
+        .cancellationAction
+        #else
+        .primaryAction
+        #endif
+    }
 
     private var sortMenu: some View {
         Menu {
